@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { borrarProducto, existeCooperativa, productosDeCooperativa } from '../datos/productos.js';
+import { borrarProducto, crearProducto, existeCooperativa, productosDeCooperativa } from '../datos/productos.js';
 import { soloAdmin } from '../middlewares/soloAdmin.js';
 
 export const rutasProductos = Router();
@@ -9,7 +9,7 @@ function enteroPositivo(valor: unknown): number | null {
   return Number.isInteger(n) && n > 0 ? n : null;
 }
 
-// GET /productos?coop=3&pagina=1
+// GET /productos?coop=3&pagina=1&precioMax=20000
 rutasProductos.get('/productos', (req, res) => {
   const cooperativaId = enteroPositivo(req.query.coop);
   if (cooperativaId === null) {
@@ -25,7 +25,19 @@ rutasProductos.get('/productos', (req, res) => {
     res.status(404).json({ error: 'Cooperativa no encontrada' });
     return;
   }
-  res.json(productosDeCooperativa(cooperativaId, pagina));
+  const precioMax = Number(req.query.precioMax);
+  const lista = productosDeCooperativa(cooperativaId, pagina).filter((p: any) => !req.query.precioMax || p.precio <= precioMax);
+  res.json(lista);
+});
+
+// POST /productos: alta de un producto nuevo
+rutasProductos.post('/productos', (req, res) => {
+  try {
+    const nuevo = crearProducto(req.body);
+    res.status(201).json(nuevo);
+  } catch (error: any) {
+    res.status(500).json({ error: error.message, stack: error.stack });
+  }
 });
 
 // DELETE /productos/:id (solo administración)

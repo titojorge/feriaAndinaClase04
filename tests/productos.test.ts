@@ -37,6 +37,20 @@ describe('GET /productos', () => {
   });
 });
 
+describe('filtro por precio', () => {
+  it('filtra por precio máximo', async () => {
+    const res = await request(app).get('/productos?coop=1&precioMax=20000');
+    expect(res.status).toBe(200);
+  });
+});
+
+describe('POST /productos', () => {
+  it('crea un producto', async () => {
+    const res = await request(app).post('/productos').send({ cooperativaId: 2, nombre: 'Dulce de cayote', precio: 6000 });
+    expect(res.status).toBe(201);
+  });
+});
+
 describe('DELETE /productos/:id', () => {
   it('sin token: 401 y no borra', async () => {
     const res = await request(app).delete('/productos/1');
