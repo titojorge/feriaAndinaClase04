@@ -4,6 +4,7 @@ export interface Producto {
   cooperativaId: number;
   nombre: string;
   precio: number;
+  stock: number;
 }
 
 export interface Cooperativa {
@@ -19,14 +20,18 @@ export const COOPERATIVAS: Cooperativa[] = [
 ];
 
 const PRODUCTOS_INICIALES: Producto[] = [
-  { id: 1, cooperativaId: 1, nombre: 'Poncho de llama', precio: 45000 },
-  { id: 2, cooperativaId: 1, nombre: 'Bufanda de alpaca', precio: 18000 },
-  { id: 3, cooperativaId: 2, nombre: 'Queso de cabra', precio: 9500 },
-  { id: 4, cooperativaId: 3, nombre: 'Vasija de cerámica', precio: 22000 },
-  { id: 5, cooperativaId: 3, nombre: 'Máscara de carnaval', precio: 31000 },
+  { id: 1, cooperativaId: 1, nombre: 'Poncho de llama', precio: 45000, stock: 5 },
+  { id: 2, cooperativaId: 1, nombre: 'Bufanda de alpaca', precio: 18000, stock: 8 },
+  { id: 3, cooperativaId: 2, nombre: 'Queso de cabra', precio: 9500, stock: 20 },
+  { id: 4, cooperativaId: 3, nombre: 'Vasija de cerámica', precio: 22000, stock: 0 },
+  { id: 5, cooperativaId: 3, nombre: 'Máscara de carnaval', precio: 31000, stock: 3 },
 ];
 
-let productos: Producto[] = [...PRODUCTOS_INICIALES];
+function copiaDeProductosIniciales(): Producto[] {
+  return PRODUCTOS_INICIALES.map((producto) => ({ ...producto }));
+}
+
+let productos: Producto[] = copiaDeProductosIniciales();
 
 export const TAMANO_PAGINA = 20;
 
@@ -39,6 +44,29 @@ export function productosDeCooperativa(cooperativaId: number, pagina: number): P
   return productos.filter((p) => p.cooperativaId === cooperativaId).slice(desde, desde + TAMANO_PAGINA);
 }
 
+/**
+ * Busca un producto activo de la cooperativa indicada. Devuelve undefined si no
+ * existe o si pertenece a otra cooperativa (referencia inválida para el pedido).
+ */
+export function buscarProductoDeCooperativa(
+  productoId: number,
+  cooperativaId: number,
+): Producto | undefined {
+  return productos.find((p) => p.id === productoId && p.cooperativaId === cooperativaId);
+}
+
+/**
+ * Descuenta stock de un producto ya validado. Si el producto no existe es un
+ * error interno del servidor: la ruta debió haber rechazado la referencia antes.
+ */
+export function descontarStock(productoId: number, cantidad: number): void {
+  const producto = productos.find((p) => p.id === productoId);
+  if (!producto) {
+    throw new Error(`No se puede descontar stock: producto ${String(productoId)} inexistente`);
+  }
+  producto.stock -= cantidad;
+}
+
 export function borrarProducto(id: number): boolean {
   const antes = productos.length;
   productos = productos.filter((p) => p.id !== id);
@@ -46,5 +74,5 @@ export function borrarProducto(id: number): boolean {
 }
 
 export function reiniciarDatos(): void {
-  productos = [...PRODUCTOS_INICIALES];
+  productos = copiaDeProductosIniciales();
 }
