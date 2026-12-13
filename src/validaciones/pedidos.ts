@@ -1,30 +1,9 @@
 import { ErrorSolicitud } from '../errores.js';
-
-export interface ItemPedidoSolicitud {
-  productoId: number;
-  cantidad: number;
-}
-
-export interface CrearPedidoSolicitud {
-  cooperativaId: number;
-  items: ItemPedidoSolicitud[];
-}
+import type { CrearPedidoSolicitud, ItemPedidoSolicitud } from '../types/pedidos.js';
+import { esEnteroPositivo, esRegistro } from './campos.js';
 
 const CLAVES_PEDIDO = new Set(['cooperativaId', 'items']);
 const CLAVES_ITEM = new Set(['productoId', 'cantidad']);
-
-function esEnteroPositivoSeguro(valor: unknown): valor is number {
-  return (
-    typeof valor === 'number' &&
-    Number.isInteger(valor) &&
-    Number.isSafeInteger(valor) &&
-    valor > 0
-  );
-}
-
-function esRegistro(valor: unknown): valor is Record<string, unknown> {
-  return typeof valor === 'object' && valor !== null && !Array.isArray(valor);
-}
 
 function rechazarClavesNoPermitidas(
   registro: Record<string, unknown>,
@@ -49,10 +28,10 @@ function validarItemPedido(
 
   rechazarClavesNoPermitidas(item, CLAVES_ITEM, ' en items');
 
-  if (!esEnteroPositivoSeguro(item.productoId)) {
+  if (!esEnteroPositivo(item.productoId)) {
     throw new ErrorSolicitud(400, 'El productoId de cada item debe ser un entero positivo');
   }
-  if (!esEnteroPositivoSeguro(item.cantidad)) {
+  if (!esEnteroPositivo(item.cantidad)) {
     throw new ErrorSolicitud(400, 'La cantidad de cada item debe ser un entero positivo');
   }
   if (idsVistos.has(item.productoId)) {
@@ -78,7 +57,7 @@ export function validarCrearPedido(cuerpo: unknown): CrearPedidoSolicitud {
 
   rechazarClavesNoPermitidas(cuerpo, CLAVES_PEDIDO, '');
 
-  if (!esEnteroPositivoSeguro(cuerpo.cooperativaId)) {
+  if (!esEnteroPositivo(cuerpo.cooperativaId)) {
     throw new ErrorSolicitud(400, 'El campo cooperativaId debe ser un entero positivo');
   }
 

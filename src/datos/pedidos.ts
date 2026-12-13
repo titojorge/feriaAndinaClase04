@@ -1,25 +1,14 @@
 import { ErrorSolicitud } from '../errores.js';
-import type { CrearPedidoSolicitud } from '../validaciones/pedidos.js';
+import type {
+  CrearPedidoSolicitud,
+  ItemPedido,
+  Pedido,
+} from '../types/pedidos.js';
 import {
   buscarProductoDeCooperativa,
   descontarStock,
   existeCooperativa,
 } from './productos.js';
-
-export interface ItemPedido {
-  productoId: number;
-  nombreProducto: string;
-  cantidad: number;
-  precioUnitario: number;
-}
-
-export interface Pedido {
-  id: number;
-  cooperativaId: number;
-  items: ItemPedido[];
-  total: number;
-  creadoEn: string;
-}
 
 let pedidos: Pedido[] = [];
 
