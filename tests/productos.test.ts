@@ -46,8 +46,48 @@ describe('filtro por precio', () => {
 
 describe('POST /productos', () => {
   it('crea un producto', async () => {
-    const res = await request(app).post('/productos').send({ cooperativaId: 2, nombre: 'Dulce de cayote', precio: 6000 });
+    const res = await request(app)
+      .post('/productos')
+      .set('x-token-admin', 'token-de-prueba')
+      .send({ cooperativaId: 2, nombre: 'Dulce de cayote', precio: 6000 });
     expect(res.status).toBe(201);
+  });
+});
+
+describe('control de acceso', () => {
+  it('sin TOKEN_ADMIN configurado: DELETE responde 401 y no borra', async () => {
+    delete process.env.TOKEN_ADMIN;
+    const res = await request(app).delete('/productos/1');
+    expect(res.status).toBe(401);
+
+    const lista = await request(app).get('/productos?coop=1');
+    expect(lista.body).toHaveLength(2);
+  });
+
+  it('sin TOKEN_ADMIN configurado: POST /productos responde 401', async () => {
+    delete process.env.TOKEN_ADMIN;
+    const res = await request(app)
+      .post('/productos')
+      .send({ cooperativaId: 2, nombre: 'Dulce de cayote', precio: 6000 });
+    expect(res.status).toBe(401);
+  });
+
+  it('POST /productos sin token: 401 y no crea el producto', async () => {
+    const res = await request(app)
+      .post('/productos')
+      .send({ cooperativaId: 2, nombre: 'Dulce de cayote', precio: 6000 });
+    expect(res.status).toBe(401);
+
+    const lista = await request(app).get('/productos?coop=2');
+    expect(lista.body).toHaveLength(1);
+  });
+
+  it('POST /productos con token incorrecto: 401', async () => {
+    const res = await request(app)
+      .post('/productos')
+      .set('x-token-admin', 'otro-token')
+      .send({ cooperativaId: 2, nombre: 'Dulce de cayote', precio: 6000 });
+    expect(res.status).toBe(401);
   });
 });
 

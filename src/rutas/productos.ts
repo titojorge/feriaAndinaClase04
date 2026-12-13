@@ -30,14 +30,10 @@ rutasProductos.get('/productos', (req, res) => {
   res.json(lista);
 });
 
-// POST /productos: alta de un producto nuevo
-rutasProductos.post('/productos', (req, res) => {
-  try {
-    const nuevo = crearProducto(req.body);
-    res.status(201).json(nuevo);
-  } catch (error: any) {
-    res.status(500).json({ error: error.message, stack: error.stack });
-  }
+// POST /productos: alta de un producto nuevo (solo administración)
+rutasProductos.post('/productos', soloAdmin, (req, res) => {
+  const nuevo = crearProducto(req.body);
+  res.status(201).json(nuevo);
 });
 
 // DELETE /productos/:id (solo administración)
