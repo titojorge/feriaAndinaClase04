@@ -5,8 +5,8 @@
 ## Qué hace
 - Agrega el filtro `precioMax` a `GET /productos` (ejemplo: `/productos?coop=1&precioMax=20000`).
 - Agrega `POST /productos` para que las cooperativas den de alta productos.
-- Ajusta `soloAdmin` para poder probar en local sin configurar el token.
-- Deja lista la configuración de la pasarela de pagos para el checkout.
+- `POST /productos` exige el mismo `x-token-admin` que el resto de las rutas que modifican datos.
+- La configuración de la pasarela de pagos se leerá de variables de entorno: no se versionan claves.
 
 ## Cómo se probó
 - Tests nuevos para el filtro y para el alta. El pipeline está en verde ✅
