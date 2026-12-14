@@ -36,7 +36,7 @@
 | `req.query.precioMax` evaluado dentro del `filter` | 🟢 Correcto | Se vuelve a parsear en cada ítem; conviene parsearlo una vez. |
 | El `beforeEach` con `TOKEN_ADMIN` oculta el fail-open | 🟡 Discutible | Es aprobable como está, pero faltaría el caso explícito sin `TOKEN_ADMIN`. |
 
-- Mi observación: la rama del PR está 2 commits atrás de `main` (no tiene `.env.example` ni el pipeline y el test de límite mayorista), y el CI del PR corre sobre esa base vieja: el verde no garantiza que el merge quede verde. Convendría un rebase antes de aprobar.
+- Mi observación: habia observado los tipos any en la recepcion de parametros en un par de funciones pero la IA lo menciono tambien, asi como tambien compartir la contraseña en el codigo. 
 
 ## Seguridad
 
