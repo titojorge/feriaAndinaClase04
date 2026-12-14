@@ -41,6 +41,7 @@ describe('filtro por precio', () => {
   it('filtra por precio máximo', async () => {
     const res = await request(app).get('/productos?coop=1&precioMax=20000');
     expect(res.status).toBe(200);
+    expect(res.body.map((p: { nombre: string }) => p.nombre)).toEqual(['Bufanda de alpaca']);
   });
 });
 
