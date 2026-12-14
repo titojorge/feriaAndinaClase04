@@ -20,12 +20,13 @@ git ls-files | rg "\.env|\.pem$|\.key$|\.p12$"
 
 | Archivo / commit | Rama | Qué es | Estado |
 |---|---|---|---|
-| `src/config.ts` en `c565797` | `feat/filtro-precio` (PR #1, también en `origin`) | `clave: 'clave-pagos-produccion-7f3a9c21e4b0'` hardcodeada, sin uso | **Eliminada** en `6bda64f`, pero sigue en el historial: hay que **rotarla** y purgar el historial. |
-| `.env.example` | `main` | `TOKEN_ADMIN=colocar-un-token-local` | Placeholder, no es secreto. `.env` está en `.gitignore`. |
+| `src/config.ts` en `c565797` | `feat/filtro-precio` (PR #1, también en `origin`) | `clave: 'clave-pagos-produccion-7f3a9c21e4b0'` hardcodeada, sin uso | Eliminada en `6bda64f`; reconstruida leyendo `PAGOS_CLAVE` del entorno. La clave vieja sigue en el historial: hay que revocarla y purgar el historial. |
+| `.env` local | no versionado (`.gitignore`) | `TOKEN_ADMIN` y `PAGOS_CLAVE` nuevas y rotadas (48 y 43 caracteres) | Creado y confirmado con `git check-ignore`. |
+| `.env.example` | `main` y rama actual | Placeholders de `PORT`, `TOKEN_ADMIN`, `PAGOS_URL` y `PAGOS_CLAVE` | Sin valores reales. |
 | `tests/*.test.ts` | ambas | `TOKEN_ADMIN = 'token-de-prueba'` | Fixture de test, no es secreto. |
 | `docs/openapi.yaml` | `main` | `AdminToken` declarado como `apiKey` en header | Esquema, sin valor. |
 
-Conclusión: el árbol actual no tiene secretos reales; el único hallazgo es la credencial de pagos del PR #1, ya removida del HEAD de la rama. Como estuvo pusheada, la clave debe considerarse comprometida.
+Conclusión: el árbol actual no tiene secretos reales; el único hallazgo es la credencial de pagos del PR #1, ya removida del HEAD de la rama y reemplazada por una clave nueva en `.env`. Como la vieja estuvo pusheada, debe considerarse comprometida y revocarse en la pasarela.
 
 ## 3. Review OWASP Top 10:2025 de los endpoints
 
@@ -81,8 +82,21 @@ Además, `6bda64f` elimina `src/config.ts` con la credencial hardcodeada y actua
 
 ## 5. Riesgos que quedan abiertos
 
-- Rotar `clave-pagos-produccion-7f3a9c21e4b0` y purgar el historial (`git filter-repo`/BFG) si el repo se comparte.
+- Registrar la `PAGOS_CLAVE` nueva en la pasarela y **revocar** `clave-pagos-produccion-7f3a9c21e4b0`; purgar el historial (`git filter-repo`/BFG) si el repo se comparte.
 - `POST /productos` sigue sin validar el cuerpo ni la cooperativa, y permite pisar `id` (mass assignment).
 - `precioMax` sin validar (debería ser `400`) y filtro aplicado después de paginar.
 - `GET /productos` y las rutas de escritura sin rate limiting.
 - Sin headers de seguridad (`helmet`) y sin log de auditoría de accesos denegados.
+
+## 6. Uso de `.env`
+
+`npm run dev` arranca con `node --env-file-if-exists=.env`, así que las variables de `.env` llegan al proceso y los hijos que levanta `tsx watch`. En los tests no se carga el archivo: cada test define su propio `TOKEN_ADMIN`, y `configPagos()` se prueba con `PAGOS_URL`/`PAGOS_CLAVE` inyectadas.
+
+```text
+PORT=3000
+TOKEN_ADMIN=<token rotado>
+PAGOS_URL=https://pagos.feria-andina.example/api
+PAGOS_CLAVE=<clave rotada>
+```
+
+`.env` está ignorado por git (confirmado con `git check-ignore -v .env`). `.env.example` queda con placeholders para que otro entorno sepa qué variables hacen falta.
