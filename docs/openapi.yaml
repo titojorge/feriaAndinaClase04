@@ -23,6 +23,13 @@ paths:
             type: integer
             minimum: 1
             default: 1
+        - name: precioMax
+          in: query
+          required: false
+          description: Filtra por precio antes de paginar. Debe ser un entero positivo.
+          schema:
+            type: integer
+            minimum: 1
       responses:
         '200':
           description: Página de productos, hasta 20 elementos.
@@ -34,6 +41,29 @@ paths:
                   $ref: '#/components/schemas/Producto'
         '400':
           description: Parámetros inválidos.
+        '404':
+          description: Cooperativa inexistente.
+    post:
+      summary: Crea un producto (solo administración)
+      security:
+        - AdminToken: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NuevoProducto'
+      responses:
+        '201':
+          description: Producto creado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Producto'
+        '400':
+          description: Cuerpo inválido o con campos no permitidos.
+        '401':
+          description: Falta autorización.
         '404':
           description: Cooperativa inexistente.
     delete:
@@ -68,9 +98,27 @@ components:
       in: header
       name: x-token-admin
   schemas:
+    NuevoProducto:
+      type: object
+      additionalProperties: false
+      required: [cooperativaId, nombre, precio]
+      properties:
+        cooperativaId:
+          type: integer
+          minimum: 1
+        nombre:
+          type: string
+          minLength: 1
+        precio:
+          type: number
+          exclusiveMinimum: 0
+        stock:
+          type: integer
+          minimum: 0
+          default: 0
     Producto:
       type: object
-      required: [id, cooperativaId, nombre, precio]
+      required: [id, cooperativaId, nombre, precio, stock]
       properties:
         id:
           type: integer
@@ -80,3 +128,6 @@ components:
           type: string
         precio:
           type: number
+        stock:
+          type: integer
+          minimum: 0
